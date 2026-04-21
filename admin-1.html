@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>كلية — لوحة التحكم الإدارية</title>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Scheherazade+New:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0a0a08;
+      --bg2: #0e0e0b;
+      --bg3: #131310;
+      --gold: #c9a84c;
+      --gold-light: #e8c97a;
+      --gold-dim: #7a6230;
+      --gold-faint: rgba(201,168,76,0.08);
+      --cream: #f5f0e8;
+      --cream-dim: #9a9488;
+      --border: rgba(201,168,76,0.12);
+      --green: #1a3a2a;
+      --red: #c44;
+      --blue: #4a8fc4;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--cream);
+      font-family: 'Amiri', serif;
+      min-height: 100vh;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.25;
+    }
+
+    .admin-app {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      grid-template-rows: 70px 1fr;
+      min-height: 100vh;
+    }
+
+    /* TOP NAV */
+    .admin-topnav {
+      grid-column: 1 / -1;
+      background: rgba(10,10,8,0.95);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .admin-logo {
+      font-family: 'Scheherazade New', serif;
+      font-size: 1.7rem;
+      color: var(--gold);
+      text-shadow: 0 0 20px rgba(201,168,76,0.4);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .admin-badge {
+      background: var(--gold);
+      color: var(--bg);
+      font-family: 'Space Mono', monospace;
+      font-size: 0.6rem;
+      padding: 4px 10px;
+      letter-spacing: 0.1em;
+      font-weight: 700;
+    }
+    .admin-user {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .admin-user-name {
+      font-family: 'Scheherazade New', serif;
+      font-size: 1.1rem;
+      color: var(--cream);
+    }
+    .admin-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold), #c44);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Scheherazade New', serif;
+      font-size: 1.2rem;
+      color: var(--cream);
+      border: 2px solid var(--gold-dim);
+    }
+
+    /* SIDEBAR */
+    .admin-sidebar {
+      background: var(--bg2);
+      border-left: 1px solid var(--border);
+      padding: 32px 0;
+      position: sticky;
+      top: 70px;
+      height: calc(100vh - 70px);
+      overflow-y: auto;
+    }
+    .admin-sidebar::-webkit-scrollbar { width: 0; }
+
+    .admin-nav {
+      padding: 0;
+    }
+    .admin-nav-section {
+      margin-bottom: 32px;
+    }
+    .admin-nav-title {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--gold-dim);
+      letter-spacing: 0.1em;
+      padding: 0 24px 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .admin-nav-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 24px;
+      color: var(--cream-dim);
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      border-right: 3px solid transparent;
+    }
+    .admin-nav-item:hover {
+      color: var(--cream);
+      background: var(--gold-faint);
+    }
+    .admin-nav-item.active {
+      color: var(--gold);
+      border-right-color: var(--gold);
+      background: var(--gold-faint);
+    }
+    .admin-nav-icon {
+      font-size: 1.2rem;
+      width: 28px;
+      text-align: center;
+    }
+    .admin-nav-label {
+      font-family: 'Amiri', serif;
+      font-size: 1rem;
+    }
+    .admin-nav-count {
+      margin-right: auto;
+      background: var(--red);
+      color: var(--cream);
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem;
+      padding: 3px 8px;
+      border-radius: 10px;
+      font-weight: 700;
+    }
+
+    /* MAIN CONTENT */
+    .admin-main {
+      background: var(--bg);
+      padding: 32px;
+      overflow-y: auto;
+      height: calc(100vh - 70px);
+    }
+    .admin-main::-webkit-scrollbar { width: 8px; }
+    .admin-main::-webkit-scrollbar-track { background: var(--bg2); }
+    .admin-main::-webkit-scrollbar-thumb { background: var(--gold-dim); border-radius: 4px; }
+
+    .admin-view {
+      display: none;
+      max-width: 1400px;
+    }
+    .admin-view.active {
+      display: block;
+    }
+
+    .page-header {
+      margin-bottom: 32px;
+      padding-bottom: 20px;
+      border-bottom: 2px solid var(--border);
+    }
+    .page-title {
+      font-family: 'Scheherazade New', serif;
+      font-size: 2.2rem;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+    .page-desc {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--cream-dim);
+      letter-spacing: 0.05em;
+    }
+
+    /* STATS GRID */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+      margin-bottom: 40px;
+    }
+    .stat-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      padding: 28px;
+      transition: all 0.3s;
+      cursor: pointer;
+    }
+    .stat-card:hover {
+      border-color: var(--gold);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 16px rgba(201,168,76,0.1);
+    }
+    .stat-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+    }
+    .stat-card-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--cream-dim);
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+    }
+    .stat-card-value {
+      font-family: 'Scheherazade New', serif;
+      font-size: 2.5rem;
+      color: var(--cream);
+      line-height: 1;
+    }
+    .stat-card-icon {
+      font-size: 2.5rem;
+      opacity: 0.3;
+    }
+    .stat-card-change {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      margin-top: 12px;
+    }
+    .stat-card-change.positive { color: #4a4; }
+    .stat-card-change.negative { color: var(--red); }
+
+    /* TABLE */
+    .data-table {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin-bottom: 32px;
+    }
+    .table-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .table-title {
+      font-family: 'Scheherazade New', serif;
+      font-size: 1.4rem;
+      color: var(--cream);
+    }
+    .table-actions {
+      display: flex;
+      gap: 12px;
+    }
+    .table-search {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      color: var(--cream);
+      padding: 8px 16px;
+      font-family: 'Amiri', serif;
+      font-size: 0.9rem;
+      outline: none;
+      border-radius: 4px;
+      width: 240px;
+    }
+    .table-search:focus { border-color: var(--gold); }
+    .table-btn {
+      background: var(--gold);
+      color: var(--bg);
+      border: none;
+      padding: 8px 20px;
+      font-family: 'Amiri', serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      border-radius: 4px;
+      transition: all 0.2s;
+    }
+    .table-btn:hover {
+      background: var(--gold-light);
+      transform: translateY(-1px);
+    }
+    .table-btn.danger {
+      background: var(--red);
+    }
+    .table-btn.danger:hover {
+      background: #d55;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    thead {
+      background: var(--bg3);
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      padding: 16px 20px;
+      text-align: right;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--gold);
+      letter-spacing: 0.1em;
+      font-weight: 700;
+    }
+    td {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+      font-family: 'Amiri', serif;
+      font-size: 0.95rem;
+      color: var(--cream);
+    }
+    tr:hover td {
+      background: var(--gold-faint);
+    }
+    .table-user {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .table-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold-dim), #2d6e4e);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Scheherazade New', serif;
+      font-size: 1rem;
+      color: var(--cream);
+      border: 1px solid var(--gold-dim);
+      flex-shrink: 0;
+    }
+    .table-user-info {
+      flex: 1;
+    }
+    .table-user-name {
+      font-family: 'Scheherazade New', serif;
+      font-size: 1rem;
+      color: var(--cream);
+      margin-bottom: 3px;
+    }
+    .table-user-meta {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--cream-dim);
+    }
+    .status-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+    .status-badge.active {
+      background: rgba(74,164,74,0.15);
+      color: #4a4;
+      border: 1px solid #4a4;
+    }
+    .status-badge.pending {
+      background: rgba(201,168,76,0.15);
+      color: var(--gold);
+      border: 1px solid var(--gold-dim);
+    }
+    .status-badge.banned {
+      background: rgba(204,68,68,0.15);
+      color: var(--red);
+      border: 1px solid var(--red);
+    }
+    .table-action-btns {
+      display: flex;
+      gap: 8px;
+    }
+    .action-btn {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--cream-dim);
+      padding: 6px 12px;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      border-radius: 4px;
+    }
+    .action-btn:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: var(--gold-faint);
+    }
+    .action-btn.danger:hover {
+      border-color: var(--red);
+      color: var(--red);
+      background: rgba(204,68,68,0.1);
+    }
+
+    /* CHARTS */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+      gap: 24px;
+      margin-bottom: 40px;
+    }
+    .chart-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      padding: 24px;
+    }
+    .chart-title {
+      font-family: 'Scheherazade New', serif;
+      font-size: 1.3rem;
+      color: var(--gold);
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .chart-placeholder {
+      height: 300px;
+      background: var(--bg3);
+      border: 1px dashed var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--cream-dim);
+      font-family: 'Space Mono', monospace;
+      font-size: 0.8rem;
+    }
+
+    /* ACTIVITY LOG */
+    .activity-log {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      padding: 24px;
+    }
+    .activity-item {
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      gap: 16px;
+    }
+    .activity-item:last-child { border-bottom: none; }
+    .activity-icon {
+      width: 44px;
+      height: 44px;
+      background: var(--gold-faint);
+      border: 1px solid var(--gold-dim);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      flex-shrink: 0;
+    }
+    .activity-content {
+      flex: 1;
+    }
+    .activity-text {
+      font-family: 'Amiri', serif;
+      font-size: 0.95rem;
+      color: var(--cream);
+      line-height: 1.6;
+      margin-bottom: 6px;
+    }
+    .activity-time {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--cream-dim);
+    }
+
+    /* MODALS */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.85);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal.active {
+      display: flex;
+    }
+    .modal-content {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      max-width: 600px;
+      width: 90%;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 36px;
+    }
+    .modal-content::-webkit-scrollbar { width: 6px; }
+    .modal-content::-webkit-scrollbar-track { background: var(--bg3); }
+    .modal-content::-webkit-scrollbar-thumb { background: var(--gold-dim); border-radius: 3px; }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 28px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-title {
+      font-family: 'Scheherazade New', serif;
+      font-size: 1.6rem;
+      color: var(--gold);
+    }
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--cream-dim);
+      font-size: 2rem;
+      cursor: pointer;
+      padding: 4px;
+      transition: color 0.2s;
+      line-height: 1;
+    }
+    .modal-close:hover { color: var(--gold); }
+    .form-group {
+      margin-bottom: 24px;
+    }
+    .form-label {
+      display: block;
+      font-family: 'Amiri', serif;
+      font-size: 1rem;
+      color: var(--cream);
+      margin-bottom: 8px;
+    }
+    .form-input,
+    .form-select,
+    .form-textarea {
+      width: 100%;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      color: var(--cream);
+      padding: 12px 16px;
+      font-family: 'Amiri', serif;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .form-input:focus,
+    .form-select:focus,
+    .form-textarea:focus {
+      border-color: var(--gold);
+    }
+    .form-textarea {
+      resize: vertical;
+      min-height: 100px;
+    }
+    .form-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-top: 32px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+    .btn {
+      padding: 10px 24px;
+      font-family: 'Amiri', serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+      border-radius: 4px;
+    }
+    .btn-primary {
+      background: var(--gold);
+      color: var(--bg);
+    }
+    .btn-primary:hover {
+      background: var(--gold-light);
+      transform: translateY(-1px);
+    }
+    .btn-secondary {
+      background: var(--bg3);
+      color: var(--cream);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover {
+      border-color: var(--gold);
+    }
+
+    @media (max-width: 1024px) {
+      .admin-app {
+        grid-template-columns: 1fr;
+      }
+      .admin-sidebar {
+        display: none;
+      }
+      .charts-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="admin-app">
+  
+  <!-- TOP NAV -->
+  <nav class="admin-topnav">
+    <div class="admin-logo">
+      كُلّيّة
+      <span class="admin-badge">ADMIN</span>
+    </div>
+    <div class="admin-user">
+      <div class="admin-user-name">المشرف الرئيسي</div>
+      <div class="admin-avatar">م</div>
+    </div>
+  </nav>
+
+  <!-- SIDEBAR -->
+  <aside class="admin-sidebar">
+    <nav class="admin-nav">
+      <div class="admin-nav-section">
+        <div class="admin-nav-title">OVERVIEW</div>
+        <div class="admin-nav-item active" onclick="switchView('dashboard')">
+          <span class="admin-nav-icon">📊</span>
+          <span class="admin-nav-label">لوحة التحكم</span>
+        </div>
+        <div class="admin-nav-item" onclick="switchView('analytics')">
+          <span class="admin-nav-icon">📈</span>
+          <span class="admin-nav-label">التحليلات</span>
+        </div>
+      </div>
+
+      <div class="admin-nav-section">
+        <div class="admin-nav-title">MANAGEMENT</div>
+        <div class="admin-nav-item" onclick="switchView('users')">
+          <span class="admin-nav-icon">👥</span>
+          <span class="admin-nav-label">المستخدمون</span>
+        </div>
+        <div class="admin-nav-item" onclick="switchView('posts')">
+          <span class="admin-nav-icon">📝</span>
+          <span class="admin-nav-label">المنشورات</span>
+          <span class="admin-nav-count">12</span>
+        </div>
+        <div class="admin-nav-item" onclick="switchView('channels')">
+          <span class="admin-nav-icon">📡</span>
+          <span class="admin-nav-label">القنوات</span>
+        </div>
+        <div class="admin-nav-item" onclick="switchView('reports')">
+          <span class="admin-nav-icon">🚨</span>
+          <span class="admin-nav-label">البلاغات</span>
+          <span class="admin-nav-count">8</span>
+        </div>
+      </div>
+
+      <div class="admin-nav-section">
+        <div class="admin-nav-title">SYSTEM</div>
+        <div class="admin-nav-item" onclick="switchView('settings')">
+          <span class="admin-nav-icon">⚙️</span>
+          <span class="admin-nav-label">الإعدادات</span>
+        </div>
+        <div class="admin-nav-item" onclick="switchView('logs')">
+          <span class="admin-nav-icon">📋</span>
+          <span class="admin-nav-label">سجل النشاطات</span>
+        </div>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="admin-main">
+    
+    <!-- DASHBOARD VIEW -->
+    <div class="admin-view active" id="dashboardView">
+      <div class="page-header">
+        <h1 class="page-title">لوحة التحكم</h1>
+        <p class="page-desc">نظرة عامة على نشاط المنصة</p>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-card-header">
+            <div>
+              <div class="stat-card-label">TOTAL USERS</div>
+              <div class="stat-card-value">12,543</div>
+            </div>
+            <div class="stat-card-icon">👥</div>
+          </div>
+          <div class="stat-card-change positive">↑ 12.5% من الشهر الماضي</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-card-header">
+            <div>
+              <div class="stat-card-label">ACTIVE TODAY</div>
+              <div class="stat-card-value">3,421</div>
+            </div>
+            <div class="stat-card-icon">🟢</div>
+          </div>
+          <div class="stat-card-change positive">↑ 8.3% من الأمس</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-card-header">
+            <div>
+              <div class="stat-card-label">TOTAL POSTS</div>
+              <div class="stat-card-value">45,890</div>
+            </div>
+            <div class="stat-card-icon">📝</div>
+          </div>
+          <div class="stat-card-change positive">↑ 23.4% من الشهر الماضي</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-card-header">
+            <div>
+              <div class="stat-card-label">ACTIVE CHANNELS</div>
+              <div class="stat-card-value">234</div>
+            </div>
+            <div class="stat-card-icon">📡</div>
+          </div>
+          <div class="stat-card-change positive">↑ 5 قنوات جديدة</div>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="chart-card">
+          <h3 class="chart-title">نمو المستخدمين</h3>
+          <div class="chart-placeholder">USER GROWTH CHART</div>
+        </div>
+        <div class="chart-card">
+          <h3 class="chart-title">نشاط المنشورات</h3>
+          <div class="chart-placeholder">POST ACTIVITY CHART</div>
+        </div>
+      </div>
+
+      <div class="activity-log">
+        <h3 class="chart-title">آخر النشاطات</h3>
+        <div class="activity-item">
+          <div class="activity-icon">👤</div>
+          <div class="activity-content">
+            <div class="activity-text">انضم مستخدم جديد: أحمد بن علي</div>
+            <div class="activity-time">منذ 5 دقائق</div>
+          </div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-icon">📝</div>
+          <div class="activity-content">
+            <div class="activity-text">تم نشر منشور جديد في قناة "طلاب الإعلام الآلي"</div>
+            <div class="activity-time">منذ 12 دقيقة</div>
+          </div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-icon">🚨</div>
+          <div class="activity-content">
+            <div class="activity-text">بلاغ جديد عن محتوى غير لائق</div>
+            <div class="activity-time">منذ 25 دقيقة</div>
+          </div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-icon">📡</div>
+          <div class="activity-content">
+            <div class="activity-text">تم إنشاء قناة جديدة: "هندسة الطيران"</div>
+            <div class="activity-time">منذ ساعة</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- USERS VIEW -->
+    <div class="admin-view" id="usersView">
+      <div class="page-header">
+        <h1 class="page-title">إدارة المستخدمين</h1>
+        <p class="page-desc">عرض وإدارة جميع مستخدمي المنصة</p>
+      </div>
+
+      <div class="data-table">
+        <div class="table-header">
+          <h3 class="table-title">المستخدمون المسجلون</h3>
+          <div class="table-actions">
+            <input type="text" class="table-search" placeholder="بحث عن مستخدم..."/>
+            <button class="table-btn" onclick="openModal('addUserModal')">إضافة مستخدم</button>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>المستخدم</th>
+              <th>الجامعة</th>
+              <th>تاريخ التسجيل</th>
+              <th>الحالة</th>
+              <th>الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="usersTable">
+            <!-- Users will be populated here -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- POSTS VIEW -->
+    <div class="admin-view" id="postsView">
+      <div class="page-header">
+        <h1 class="page-title">إدارة المنشورات</h1>
+        <p class="page-desc">مراجعة والإشراف على المحتوى</p>
+      </div>
+
+      <div class="data-table">
+        <div class="table-header">
+          <h3 class="table-title">المنشورات الأخيرة</h3>
+          <div class="table-actions">
+            <input type="text" class="table-search" placeholder="بحث في المنشورات..."/>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>الكاتب</th>
+              <th>المحتوى</th>
+              <th>التفاعل</th>
+              <th>التاريخ</th>
+              <th>الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="postsTable">
+            <!-- Posts will be populated here -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- CHANNELS VIEW -->
+    <div class="admin-view" id="channelsView">
+      <div class="page-header">
+        <h1 class="page-title">إدارة القنوات</h1>
+        <p class="page-desc">الإشراف على القنوات والمجتمعات</p>
+      </div>
+
+      <div class="data-table">
+        <div class="table-header">
+          <h3 class="table-title">القنوات النشطة</h3>
+          <div class="table-actions">
+            <input type="text" class="table-search" placeholder="بحث عن قناة..."/>
+            <button class="table-btn" onclick="openModal('addChannelModal')">إنشاء قناة</button>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>اسم القناة</th>
+              <th>المشرف</th>
+              <th>الأعضاء</th>
+              <th>النشاط</th>
+              <th>الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="channelsTable">
+            <!-- Channels will be populated here -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- REPORTS VIEW -->
+    <div class="admin-view" id="reportsView">
+      <div class="page-header">
+        <h1 class="page-title">البلاغات والتقارير</h1>
+        <p class="page-desc">مراجعة بلاغات المستخدمين</p>
+      </div>
+
+      <div class="data-table">
+        <div class="table-header">
+          <h3 class="table-title">البلاغات المعلقة</h3>
+          <div class="table-actions">
+            <input type="text" class="table-search" placeholder="بحث في البلاغات..."/>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>البلاغ</th>
+              <th>المبلّغ</th>
+              <th>النوع</th>
+              <th>التاريخ</th>
+              <th>الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="reportsTable">
+            <!-- Reports will be populated here -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ANALYTICS VIEW -->
+    <div class="admin-view" id="analyticsView">
+      <div class="page-header">
+        <h1 class="page-title">التحليلات والإحصائيات</h1>
+        <p class="page-desc">بيانات تفصيلية عن أداء المنصة</p>
+      </div>
+
+      <div class="charts-grid">
+        <div class="chart-card">
+          <h3 class="chart-title">نمو المستخدمين الشهري</h3>
+          <div class="chart-placeholder">MONTHLY USER GROWTH</div>
+        </div>
+        <div class="chart-card">
+          <h3 class="chart-title">توزيع المستخدمين حسب الجامعة</h3>
+          <div class="chart-placeholder">UNIVERSITY DISTRIBUTION</div>
+        </div>
+        <div class="chart-card">
+          <h3 class="chart-title">نشاط المنشورات اليومي</h3>
+          <div class="chart-placeholder">DAILY POST ACTIVITY</div>
+        </div>
+        <div class="chart-card">
+          <h3 class="chart-title">القنوات الأكثر نشاطاً</h3>
+          <div class="chart-placeholder">TOP ACTIVE CHANNELS</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS VIEW -->
+    <div class="admin-view" id="settingsView">
+      <div class="page-header">
+        <h1 class="page-title">إعدادات النظام</h1>
+        <p class="page-desc">تكوين وإعدادات المنصة</p>
+      </div>
+
+      <div class="data-table">
+        <div class="table-header">
+          <h3 class="table-title">الإعدادات العامة</h3>
+        </div>
+        <div style="padding: 24px;">
+          <div class="form-group">
+            <label class="form-label">اسم المنصة</label>
+            <input type="text" class="form-input" value="كلية - الشبكة الجامعية"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">وصف المنصة</label>
+            <textarea class="form-textarea">شبكة تواصل اجتماعي للطلاب الجامعيين في الجزائر</textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">البريد الإلكتروني للدعم</label>
+            <input type="email" class="form-input" value="support@kuliya.dz"/>
+          </div>
+          <button class="btn btn-primary">حفظ التغييرات</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOGS VIEW -->
+    <div class="admin-view" id="logsView">
+      <div class="page-header">
+        <h1 class="page-title">سجل النشاطات</h1>
+        <p class="page-desc">تتبع جميع الأحداث والعمليات</p>
+      </div>
+
+      <div class="activity-log">
+        <div class="activity-item">
+          <div class="activity-icon">👤</div>
+          <div class="activity-content">
+            <div class="activity-text">تسجيل دخول المشرف: محمد بن يوسف</div>
+            <div class="activity-time">منذ دقيقة</div>
+          </div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-icon">🚨</div>
+          <div class="activity-content">
+            <div class="activity-text">معالجة بلاغ عن منشور مخالف</div>
+            <div class="activity-time">منذ 5 دقائق</div>
+          </div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-icon">👥</div>
+          <div class="activity-content">
+            <div class="activity-text">إضافة مستخدم جديد: أحمد بن علي</div>
+            <div class="activity-time">منذ 15 دقيقة</div>
+          </div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-icon">📡</div>
+          <div class="activity-content">
+            <div class="activity-text">الموافقة على إنشاء قناة "هندسة الطيران"</div>
+            <div class="activity-time">منذ 30 دقيقة</div>
+          </div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-icon">⚙️</div>
+          <div class="activity-content">
+            <div class="activity-text">تحديث إعدادات النظام</div>
+            <div class="activity-time">منذ ساعة</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Add User Modal -->
+<div class="modal" id="addUserModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 class="modal-title">إضافة مستخدم جديد</h3>
+      <button class="modal-close" onclick="closeModal('addUserModal')">×</button>
+    </div>
+    <form onsubmit="addUser(event)">
+      <div class="form-group">
+        <label class="form-label">الاسم الكامل</label>
+        <input type="text" class="form-input" required/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">البريد الإلكتروني</label>
+        <input type="email" class="form-input" required/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">الجامعة</label>
+        <select class="form-select" required>
+          <option value="">اختر الجامعة</option>
+          <option value="USTHB">USTHB</option>
+          <option value="Alger 1">جامعة الجزائر 1</option>
+          <option value="Constantine">جامعة قسنطينة</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">التخصص</label>
+        <input type="text" class="form-input" required/>
+      </div>
+      <div class="form-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('addUserModal')">إلغاء</button>
+        <button type="submit" class="btn btn-primary">إضافة</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Add Channel Modal -->
+<div class="modal" id="addChannelModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 class="modal-title">إنشاء قناة جديدة</h3>
+      <button class="modal-close" onclick="closeModal('addChannelModal')">×</button>
+    </div>
+    <form onsubmit="addChannel(event)">
+      <div class="form-group">
+        <label class="form-label">اسم القناة</label>
+        <input type="text" class="form-input" required/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">الوصف</label>
+        <textarea class="form-textarea" required></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">نوع القناة</label>
+        <select class="form-select" required>
+          <option value="">اختر النوع</option>
+          <option value="official">رسمية</option>
+          <option value="academic">أكاديمية</option>
+          <option value="community">مجتمع</option>
+        </select>
+      </div>
+      <div class="form-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('addChannelModal')">إلغاء</button>
+        <button type="submit" class="btn btn-primary">إنشاء</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+// ==================== STATE ====================
+let currentView = 'dashboard';
+let users = [];
+let posts = [];
+let channels = [];
+let reports = [];
+
+// ==================== INITIALIZATION ====================
+document.addEventListener('DOMContentLoaded', () => {
+  initializeData();
+  loadUsers();
+  loadPosts();
+  loadChannels();
+  loadReports();
+});
+
+function initializeData() {
+  users = [
+    { id: 1, name: 'أحمد بن علي', avatar: 'أ', university: 'USTHB · Informatique', date: '2024-01-15', status: 'active' },
+    { id: 2, name: 'فاطمة الزهراء', avatar: 'ف', university: 'Alger 1 · Mathématiques', date: '2024-02-20', status: 'active' },
+    { id: 3, name: 'محمد الأمين', avatar: 'م', university: 'Constantine · Médecine', date: '2024-03-10', status: 'pending' },
+    { id: 4, name: 'سارة حمدي', avatar: 'س', university: 'USTHB · Biologie', date: '2024-03-25', status: 'active' },
+    { id: 5, name: 'كريم عيساوي', avatar: 'ك', university: 'ENPO · Génie Civil', date: '2024-04-05', status: 'banned' }
+  ];
+
+  posts = [
+    { id: 1, author: 'أحمد بن علي', content: 'مبروك لكل الناجحين في امتحان الخوارزميات...', likes: 234, comments: 56, date: 'منذ 3 ساعات' },
+    { id: 2, author: 'فاطمة الزهراء', content: 'هل يوجد أحد يدرس التحليل الرياضي؟...', likes: 89, comments: 34, date: 'منذ 5 ساعات' },
+    { id: 3, author: 'سارة حمدي', content: 'خبر رائع لطلاب الطب!...', likes: 567, comments: 203, date: 'منذ 7 ساعات' }
+  ];
+
+  channels = [
+    { id: 1, name: 'جامعة العلوم والتكنولوجيا', admin: 'الإدارة', members: '12,543', activity: 'عالي' },
+    { id: 2, name: 'طلاب الإعلام الآلي', admin: 'أحمد بن علي', members: '3,210', activity: 'متوسط' },
+    { id: 3, name: 'كلية الطب', admin: 'سارة حمدي', members: '8,421', activity: 'عالي' }
+  ];
+
+  reports = [
+    { id: 1, content: 'محتوى غير لائق في منشور', reporter: 'محمد الأمين', type: 'محتوى', date: 'منذ ساعة' },
+    { id: 2, content: 'إزعاج في التعليقات', reporter: 'فاطمة الزهراء', type: 'سلوك', date: 'منذ 3 ساعات' }
+  ];
+}
+
+// ==================== NAVIGATION ====================
+function switchView(view) {
+  document.querySelectorAll('.admin-view').forEach(v => v.classList.remove('active'));
+  document.getElementById(view + 'View').classList.add('active');
+  
+  document.querySelectorAll('.admin-nav-item').forEach(item => item.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  
+  currentView = view;
+}
+
+// ==================== USERS ====================
+function loadUsers() {
+  const table = document.getElementById('usersTable');
+  table.innerHTML = '';
+  
+  users.forEach(user => {
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td>
+        <div class="table-user">
+          <div class="table-avatar">${user.avatar}</div>
+          <div class="table-user-info">
+            <div class="table-user-name">${user.name}</div>
+            <div class="table-user-meta">${user.university}</div>
+          </div>
+        </div>
+      </td>
+      <td>${user.university.split('·')[0].trim()}</td>
+      <td>${user.date}</td>
+      <td>
+        <span class="status-badge ${user.status}">
+          ${user.status === 'active' ? 'نشط' : user.status === 'pending' ? 'معلق' : 'محظور'}
+        </span>
+      </td>
+      <td>
+        <div class="table-action-btns">
+          <button class="action-btn" onclick="viewUser(${user.id})">عرض</button>
+          <button class="action-btn" onclick="editUser(${user.id})">تعديل</button>
+          <button class="action-btn danger" onclick="deleteUser(${user.id})">حذف</button>
+        </div>
+      </td>
+    `;
+    table.appendChild(row);
+  });
+}
+
+function addUser(e) {
+  e.preventDefault();
+  alert('تمت إضافة المستخدم بنجاح!');
+  closeModal('addUserModal');
+}
+
+function viewUser(id) {
+  alert(`عرض معلومات المستخدم ${id}`);
+}
+
+function editUser(id) {
+  alert(`تعديل المستخدم ${id}`);
+}
+
+function deleteUser(id) {
+  if (confirm('هل أنت متأكد من حذف هذا المستخدم؟')) {
+    users = users.filter(u => u.id !== id);
+    loadUsers();
+  }
+}
+
+// ==================== POSTS ====================
+function loadPosts() {
+  const table = document.getElementById('postsTable');
+  table.innerHTML = '';
+  
+  posts.forEach(post => {
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td>${post.author}</td>
+      <td>${post.content.substring(0, 50)}...</td>
+      <td>♥ ${post.likes} · 💬 ${post.comments}</td>
+      <td>${post.date}</td>
+      <td>
+        <div class="table-action-btns">
+          <button class="action-btn" onclick="viewPost(${post.id})">عرض</button>
+          <button class="action-btn danger" onclick="deletePost(${post.id})">حذف</button>
+        </div>
+      </td>
+    `;
+    table.appendChild(row);
+  });
+}
+
+function viewPost(id) {
+  alert(`عرض المنشور ${id}`);
+}
+
+function deletePost(id) {
+  if (confirm('هل أنت متأكد من حذف هذا المنشور؟')) {
+    posts = posts.filter(p => p.id !== id);
+    loadPosts();
+  }
+}
+
+// ==================== CHANNELS ====================
+function loadChannels() {
+  const table = document.getElementById('channelsTable');
+  table.innerHTML = '';
+  
+  channels.forEach(channel => {
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td>${channel.name}</td>
+      <td>${channel.admin}</td>
+      <td>${channel.members}</td>
+      <td>${channel.activity}</td>
+      <td>
+        <div class="table-action-btns">
+          <button class="action-btn" onclick="viewChannel(${channel.id})">عرض</button>
+          <button class="action-btn" onclick="editChannel(${channel.id})">تعديل</button>
+          <button class="action-btn danger" onclick="deleteChannel(${channel.id})">حذف</button>
+        </div>
+      </td>
+    `;
+    table.appendChild(row);
+  });
+}
+
+function addChannel(e) {
+  e.preventDefault();
+  alert('تم إنشاء القناة بنجاح!');
+  closeModal('addChannelModal');
+}
+
+function viewChannel(id) {
+  alert(`عرض القناة ${id}`);
+}
+
+function editChannel(id) {
+  alert(`تعديل القناة ${id}`);
+}
+
+function deleteChannel(id) {
+  if (confirm('هل أنت متأكد من حذف هذه القناة؟')) {
+    channels = channels.filter(c => c.id !== id);
+    loadChannels();
+  }
+}
+
+// ==================== REPORTS ====================
+function loadReports() {
+  const table = document.getElementById('reportsTable');
+  table.innerHTML = '';
+  
+  reports.forEach(report => {
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td>${report.content}</td>
+      <td>${report.reporter}</td>
+      <td>${report.type}</td>
+      <td>${report.date}</td>
+      <td>
+        <div class="table-action-btns">
+          <button class="action-btn" onclick="reviewReport(${report.id})">مراجعة</button>
+          <button class="action-btn danger" onclick="dismissReport(${report.id})">رفض</button>
+        </div>
+      </td>
+    `;
+    table.appendChild(row);
+  });
+}
+
+function reviewReport(id) {
+  alert(`مراجعة البلاغ ${id}`);
+}
+
+function dismissReport(id) {
+  if (confirm('هل أنت متأكد من رفض هذا البلاغ؟')) {
+    reports = reports.filter(r => r.id !== id);
+    loadReports();
+  }
+}
+
+// ==================== MODALS ====================
+function openModal(modalId) {
+  document.getElementById(modalId).classList.add('active');
+}
+
+function closeModal(modalId) {
+  document.getElementById(modalId).classList.remove('active');
+}
+
+// Close modal on outside click
+window.addEventListener('click', (e) => {
+  if (e.target.classList.contains('modal')) {
+    e.target.classList.remove('active');
+  }
+});
+</script>
+
+</body>
+</html>
